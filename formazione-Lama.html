@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Lama Optical – Formazione</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+    .p3d{transform-style:preserve-3d}.bf{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+    .spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+  </style>
+</head>
+<body><div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect}=React;
+
+/* ═══════════════════════════════════════════════════
+   CONTENUTO FLASHCARD – tutte le settimane
+═══════════════════════════════════════════════════ */
+const W=[
+  /* ── SETTIMANA 1 ── */
+  {n:1,title:"Conoscenza del Negozio",days:"Giorni 1–5",emoji:"🏪",color:"#1e4d8c",light:"#e8f0fb",
+   obj:["Orientarsi negli spazi del negozio","Conoscere colleghi e procedure base","Accogliere un cliente con sicurezza","Riconoscere i principali prodotti"],
+   topics:[
+    {l:"Azienda, team e procedure",cards:[
+     {f:"Cosa si fa all'apertura del negozio?",b:"Si accende l'insegna, si verifica il fondo cassa, si controlla l'agenda appuntamenti, si sistemano gli espositori e si prepara la sala visite. Ogni negozio ha una checklist interna da seguire ogni mattina."},
+     {f:"Chi è lo Store Manager e quando coinvolgerlo?",b:"È il responsabile del negozio. Va coinvolto per dubbi su prezzi fuori listino, resi, clienti difficili o situazioni anomale. Meglio chiedere prima di agire in autonomia."},
+     {f:"Come si gestisce un appuntamento?",b:"Si verifica l'agenda, si prepara la sala visite, si accoglie il cliente puntualmente. Dopo la visita si registra l'esito nel gestionale e si propone il passo successivo (preventivo, consegna)."},
+     {f:"Cosa fare in caso di errore alla cassa?",b:"Non correggere mai autonomamente. Avvisare subito lo Store Manager che gestirà la rettifica. Ogni operazione di cassa va tracciata: un errore non segnalato crea problemi in fase di chiusura."},
+     {f:"Come si proteggono i dati dei clienti (GDPR)?",b:"Prescrizioni e dati personali sono riservati. Non si comunicano a terzi, non si lasciano documenti visibili sul bancone, si archiviano solo nel gestionale. Il cliente deve aver firmato il consenso."},
+     {f:"Come si chiude correttamente il negozio?",b:"Chiusura di cassa (conteggio e quadratura), spegnimento attrezzature, verifica ordine di vetrine e laboratorio, attivazione allarme. La checklist di chiusura va compilata e firmata ogni sera."},
+    ]},
+    {l:"Aree del negozio",cards:[
+     {f:"Quali sono le 4 aree di un'ottica?",b:"Area vendita (espositori, bancone, cassa), sala visite (esami visivi), laboratorio (lavorazione lenti), magazzino (stoccaggio). Ogni area ha regole e figure professionali di riferimento specifiche."},
+     {f:"A cosa serve la sala visite?",b:"È lo spazio dedicato agli esami visivi. Vi accede solo personale abilitato. Si entra solo su appuntamento, si mantiene in ordine e silenzio. Non si interrompe mai una visita in corso per nessun motivo."},
+     {f:"Chi può lavorare in laboratorio?",b:"Solo personale formato e autorizzato dallo Store Manager. Gli occhiali sono dispositivi medici: un errore di lavorazione può peggiorare la vista o causare mal di testa e disagi fisici al cliente."},
+     {f:"Come si gestisce il magazzino?",b:"Prodotti stoccati per categoria, etichettati e registrati nel gestionale. Ogni entrata merce si verifica con il DDT (documento di trasporto). Un magazzino ordinato riduce i tempi di ricerca e previene perdite."},
+     {f:"Cosa trovi nell'area vendita?",b:"Espositori con montature da vista e da sole, bancone servizio clienti, cassa, catalogo lenti e materiali informativi. È il cuore del negozio: deve essere sempre ordinata, pulita e accogliente."},
+     {f:"Puoi accedere a tutte le aree dal primo giorno?",b:"No. Sala visite: solo con autorizzazione durante una visita. Laboratorio: solo dopo formazione specifica. Magazzino: secondo le procedure interne. Chiedere sempre al responsabile prima di accedere."},
+    ]},
+    {l:"Accoglienza clienti",cards:[
+     {f:"Entro quanto tempo si accoglie un cliente?",b:"Entro 30 secondi dall'ingresso: contatto visivo, sorriso e saluto verbale ('Buongiorno, benvenuto!'). Se si è occupati, un cenno rassicurante: 'La servo subito'. Non ignorare mai chi entra."},
+     {f:"Qual è la prima domanda giusta da fare?",b:"Una domanda aperta: 'Come posso aiutarla oggi?' o 'Ha già un'idea o preferisce che la guidi?' Evitare domande chiuse ('Posso aiutarla?') che bloccano il dialogo invece di aprirlo."},
+     {f:"Come si gestisce l'attesa?",b:"Si informano i tempi ('Sarò da lei tra 5 minuti'), si invita a guardare gli espositori o provare montature. Non si lascia mai un cliente fermo senza un'attività: l'attesa deve sembrare breve e piacevole."},
+     {f:"Cosa comunica il linguaggio del corpo?",b:"Il 55% della comunicazione è non verbale. Postura aperta, contatto visivo, sorriso e tono caldo trasmettono professionalità. Braccia conserte, sguardo basso o tono spento comunicano disinteresse, anche involontariamente."},
+     {f:"Come gestire un cliente insoddisfatto?",b:"Ascoltare senza interrompere. Riconoscere: 'Capisco, mi dispiace'. Non giustificarsi subito. Proporre una soluzione concreta. Coinvolgere lo Store Manager se necessario. L'obiettivo è risolvere, non avere ragione."},
+     {f:"Cosa NON fare durante l'accoglienza?",b:"Non fissare il telefono mentre entra un cliente. Non chiacchierare con i colleghi ignorandolo. Non mostrare fretta. La prima impressione si forma in 7 secondi e determina spesso l'esito dell'intera visita."},
+    ]},
+    {l:"Montature: primo approccio",cards:[
+     {f:"Cosa significano i numeri 52□18-140?",b:"52 = calibro (larghezza lente in mm), 18 = ponte (distanza tra le lenti), 140 = lunghezza asta in mm. Queste misure servono per trovare la taglia giusta e per il corretto centramento delle lenti."},
+     {f:"Quali sono i materiali più comuni?",b:"Acetato (plastica pregiata, colorabile, leggera), metallo/acciaio (resistente, sottile), titanio (leggerissimo, ipoallergenico), TR90 (nylon flessibile, ideale per bambini e sport). Ogni materiale ha vantaggi specifici."},
+     {f:"Cos'è il calibro di una montatura?",b:"È la larghezza orizzontale di una singola lente in mm. Più è alto, più la montatura è larga. Il calibro giusto è fondamentale per il comfort e per la qualità ottica, specialmente nelle lenti progressive."},
+     {f:"Perché il titanio è considerato premium?",b:"È il materiale più leggero e resistente per montature. Non causa allergie cutanee (ipoallergenico), non si corrode. Ideale per chi porta gli occhiali tutto il giorno e ha pelle sensibile. Prezzo più alto, qualità superiore."},
+     {f:"Cosa sono le placchette nasali?",b:"I supporti che poggiano sul naso. In metallo/titanio sono regolabili singolarmente (ottimo per nasi asimmetrici). In acetato sono integrate e non regolabili: il comfort dipende dalla forma della montatura scelta."},
+     {f:"Come si abbina la forma della montatura al viso?",b:"Regola base: forma del viso e montatura si 'completano'. Viso rotondo → montature angolari. Viso quadrato → forme rotonde/ovali. Viso ovale → si adatta a quasi tutto. Viso triangolare → più larga in alto."},
+    ]},
+    {l:"Lenti e trattamenti base",cards:[
+     {f:"Differenza tra monofocale e progressiva?",b:"Monofocale: un'unica potenza, corregge un solo difetto. Progressiva: tre zone ottiche in una lente sola (lontano in alto, intermedio al centro, vicino in basso). Si usa quando il cliente ha presbiopia oltre a miopia/ipermetropia."},
+     {f:"Cos'è il trattamento anti-riflesso?",b:"Riduce i riflessi sulla superficie della lente (sole, schermi, luci), migliora la nitidezza visiva e riduce l'affaticamento degli occhi. Rende la lente esteticamente quasi invisibile. Va sempre proposto: senza AR la lente lavora peggio."},
+     {f:"Cos'è l'indice di rifrazione?",b:"Misura quanto è densa e sottile la lente a parità di correzione. Indice 1.5 = standard, più spessa. Indice 1.67-1.74 = molto sottile. Per diottrie oltre ±3.00 si consiglia sempre un indice elevato per ridurre spessore e peso."},
+     {f:"Perché abbinare sempre indurente e anti-riflesso?",b:"La lente in plastica è morbida. L'AR senza indurente si graffia rapidamente. I due trattamenti lavorano insieme: l'indurente protegge la lente, l'AR migliora la visione. Separarli riduce drasticamente la durata dell'occhiale."},
+     {f:"Cos'è il filtro blue cut?",b:"Filtra la luce blu nociva emessa da schermi (smartphone, PC, tablet, LED). Riduce l'affaticamento visivo da schermo. Da proporre a studenti, smart worker e a chi passa molte ore davanti a uno schermo ogni giorno."},
+     {f:"Cos'è il trattamento idrorepellente?",b:"Rende la superficie della lente resistente all'acqua e alle impronte. Le gocce scivolano via e lo sporco si rimuove con un passaggio solo. Parte dello stack di trattamenti premium: chi lo prova difficilmente torna senza."},
+    ]},
+   ]},
+
+  /* ── SETTIMANA 2 ── */
+  {n:2,title:"Vendita e Consulenza",days:"Giorni 6–10",emoji:"💬",color:"#1a6e47",light:"#e6f5ee",
+   obj:["Condurre una vendita assistita con supervisione","Proporre lenti e trattamenti appropriati","Compilare un preventivo base","Gestire le obiezioni più comuni"],
+   topics:[
+    {l:"La cerimonia di vendita",cards:[
+     {f:"Quante fasi ha la cerimonia di vendita?",b:"6 fasi: 1) Accoglienza, 2) Intervista (capire il bisogno), 3) Proposta prodotti, 4) Gestione obiezioni, 5) Chiusura, 6) Post-vendita. Saltare una fase riduce la qualità della consulenza e le probabilità di vendita."},
+     {f:"Cos'è la fase di intervista?",b:"Il momento in cui si capisce cosa cerca il cliente: stile di vita, lavoro, hobby, uso precedente di occhiali. Domande aperte: 'Che tipo di lavoro fa?', 'Usa molto il computer?', 'Pratica sport?' Le risposte guidano tutta la proposta."},
+     {f:"Come si struttura la proposta prodotti?",b:"Si mostrano sempre tre opzioni nelle fasce Smart / Consigliata / Premium. Si inizia dalla Consigliata (ancoraggio). Si spiega il beneficio di ciascuna prima del prezzo. Mai proporre un solo prodotto: il cliente senza alternative spesso rinuncia."},
+     {f:"Cos'è la chiusura della vendita?",b:"Il momento in cui si guida il cliente alla decisione. Chiusura diretta: 'Quale preferisce?' Chiusura per alternativa: 'Preferisce la nera o la tortoiseshell?' Non aspettare che il cliente decida da solo: guidarlo è parte del servizio."},
+     {f:"Cosa si fa nel post-vendita?",b:"Si ringrazia, si comunica la data di consegna, si prendono i contatti per aggiornamenti. Si registra l'ordine nel gestionale. Un buon post-vendita fidelizza: il cliente vuole sentirsi seguito anche dopo l'acquisto."},
+     {f:"Qual è l'errore più comune nella vendita in ottica?",b:"Parlare di prezzo prima di aver creato valore. Il cliente deve capire i benefici prima di sentire il costo. Se il valore percepito è alto, il prezzo diventa secondario. Se si parte dal prezzo, si diventa un volantino di sconti."},
+    ]},
+    {l:"Lenti progressive",cards:[
+     {f:"Cos'è una lente progressiva?",b:"Una lente con potenza variabile che corregge contemporaneamente lontano (zona superiore), intermedia (centro) e vicino (zona inferiore), senza linee visibili. È la soluzione moderna per la presbiopia, esteticamente superiore alle bifocali."},
+     {f:"Da che età inizia la presbiopia?",b:"Generalmente dai 40-45 anni. Il cristallino perde elasticità e non riesce più a mettere a fuoco da vicino. Non è una malattia ma un processo naturale che riguarda tutti. Prima o poi tutti i clienti ne avranno bisogno."},
+     {f:"Differenza tra progressiva entry, mid e premium?",b:"Entry: corridoio visivo stretto, adattamento più lungo. Mid: corridoio più ampio, comfort migliore. Premium: corridoio massimo, minime aberrazioni, personalizzata per il singolo paziente. Maggior costo = adattamento molto più rapido."},
+     {f:"Cos'è il corridoio visivo?",b:"La zona centrale della lente attraverso cui si vede nitidamente a tutte le distanze. Più è ampio, più la lente è confortevole. Entry: stretto (si muove più la testa). Premium: molto ampio (visione naturale e immediata)."},
+     {f:"Come spiegare il periodo di adattamento?",b:"'I primi giorni si notano lievi distorsioni laterali, è normale: il cervello impara dove guardare. Con una lente premium l'adattamento è quasi immediato. Dopo pochi giorni la lente progressiva diventa completamente naturale.'"},
+     {f:"Come rispondere a 'Non mi abituerò mai'?",b:"'Capisco la preoccupazione, è comune. Il 95% dei clienti si adatta perfettamente, specie con una lente di qualità. Per questo propongo la versione Consigliata o Premium: l'adattamento è più rapido e il comfort dal primo giorno è nettamente superiore.'"},
+     {f:"Come rispondere a 'Le progressive sono troppo care'?",b:"'Capisco. Un occhiale da vista si usa 16 ore al giorno: diviso per 2 anni, la differenza di costo è di pochi centesimi al giorno per vedere perfettamente a tutte le distanze. È un investimento sulla qualità della vita quotidiana.'"},
+     {f:"Quali dati servono per ordinare una progressiva?",b:"Prescrizione completa (sfera, cilindro, asse, addizione), altezza montante (distanza pupilla-bordo inferiore), distanza interpupillare singola (destra e sinistra separatamente). Senza questi dati non si può centrare correttamente la lente."},
+    ]},
+    {l:"Transition e sole graduato",cards:[
+     {f:"Come funzionano le lenti fotocromatiche?",b:"Contengono molecole fotosensibili che si attivano con la luce UV: all'aperto scuriscono (30-60 sec), al chiuso schiariscono (2-5 min). Funzionano anche in giorni nuvolosi perché gli UV attraversano le nuvole. La protezione UV è sempre al 100%."},
+     {f:"Quali sono le 4 linee Transitions?",b:"Signature (uso quotidiano, buona velocità), XTRActive (scurisce di più e parzialmente anche in auto grazie all'attivazione con luce visibile), Vantage (si polarizza quando scurisce), Drivewear (specifico per la guida, funziona dentro l'auto)."},
+     {f:"Perché le Transitions standard non scuriscono in auto?",b:"Il parabrezza filtra i raggi UV, che sono il meccanismo di attivazione standard. Per chi guida molto si consiglia XTRActive (si attiva anche con luce visibile) o Drivewear (attivazione specifica per la guida, progettata per l'uso in macchina)."},
+     {f:"Come argomentare il sole graduato al cliente?",b:"'Un solo occhiale per tutte le situazioni: dentro vede normalmente, fuori si scurisce automaticamente. Non porta due paia ovunque, ha sempre la correzione giusta e la protezione UV certificata al 100%. Comodo, discreto, pratico.'"},
+     {f:"Qual è il vantaggio economico del sole graduato?",b:"'Invece di acquistare due occhiali separati (vista + sole), ne acquista uno solo che fa entrambe le cose. Il risparmio è significativo, e non rischia mai di dimenticare gli occhiali da sole a casa quando ne ha bisogno.'"},
+     {f:"Come rispondere a 'Ci mettono troppo a schiarirsi'?",b:"'Le versioni recenti sono molto più veloci delle prime generazioni. Al chiuso schiariscono in 2-3 minuti. Se fosse un problema, posso mostrarle la XTRActive che ha la migliore velocità. Molti clienti dopo pochi giorni non ci fanno più caso.'"},
+     {f:"Come rispondere a 'Ho già gli occhiali da sole separati'?",b:"'Ottimo! Li tenga per mare o situazioni estreme. Le Transitions sono perfette per la vita quotidiana: guida, passeggiate, shopping, dove non si vuole portare sempre due paia. Sono un complemento, non una sostituzione degli occhiali sportivi.'"},
+     {f:"Cos'è la protezione UV certificata delle Transitions?",b:"Bloccano il 100% dei raggi UVA e UVB, sia da chiare che da scure. La protezione UV non dipende dal colore ma dal materiale: anche da chiare proteggono completamente. Un vantaggio reale per la salute degli occhi ogni giorno."},
+    ]},
+    {l:"Trattamenti lenti avanzati",cards:[
+     {f:"Differenza tra anti-riflesso standard e premium?",b:"AR standard: riduce i riflessi di base. AR premium (es. Crizal, Zeiss DuraVision): maggiore resistenza ai graffi, idrorepellenza, facilità di pulizia, maggiore trasparenza e durata. La differenza si vede e si sente nel tempo di utilizzo."},
+     {f:"Cos'è il filtro blue protect e a chi si consiglia?",b:"Filtra la luce blu nociva (400-440nm) preservando quella utile. Riduce l'affaticamento visivo da schermo e migliora la qualità del sonno. Da proporre a studenti, smart worker e under 35 che usano molto smartphone e PC."},
+     {f:"Cos'è una lente polarizzata e quando si usa?",b:"Elimina i riflessi abbaglianti su superfici orizzontali (asfalto, acqua, neve). Ideale per chi guida molto, sciatori, pescatori, sportivi all'aperto. Attenzione: rende invisibili alcuni schermi LCD guardati ad angolo."},
+     {f:"Come si vende un trattamento add-on in modo naturale?",b:"Si presenta insieme alla lente, non come extra. 'Ho incluso l'anti-riflesso premium e il blue filter: dato che usa molto il computer, sono la scelta giusta per il suo stile di vita.' Il beneficio personale giustifica il costo, non la caratteristica tecnica."},
+     {f:"Quale stack di trattamenti consigliare sempre?",b:"Minimo: indurente + anti-riflesso. Raccomandato: indurente + AR premium + idrorepellente. Per chi usa schermi: + blue filter. Per chi guida molto: valutare fotocromatico XTRActive o polarizzato. La scelta dipende dallo stile di vita del cliente."},
+     {f:"Perché non vendere mai lenti senza trattamenti?",b:"Una lente senza trattamenti è meno performante, si graffia prima e dura meno. Il cliente tornerà insoddisfatto. I trattamenti proteggono il suo investimento e riducono i reclami post-vendita. Proporre sempre almeno AR + indurente."},
+    ]},
+    {l:"Fasce di prezzo e preventivo",cards:[
+     {f:"Cosa si intende per Smart / Consigliata / Premium?",b:"Tre livelli di qualità/prezzo per lenti e montature. Smart = ingresso, funzionale. Consigliata = miglior rapporto qualità-prezzo, quella che si propone per prima. Premium = top di gamma, massima personalizzazione. Si parte sempre dalla Consigliata."},
+     {f:"Cos'è la tecnica di ancoraggio del prezzo?",b:"Si mostra prima la proposta Premium (prezzo più alto), poi la Consigliata. Il Premium 'ancora' la percezione: la Consigliata sembra più accessibile in confronto. Mai iniziare con la Smart: il cliente tende a scegliere la più economica."},
+     {f:"Come rispondere a 'Altrove costa meno'?",b:"'È possibile, ma i prezzi dipendono dalla qualità delle lenti, dai trattamenti inclusi e dal servizio. Può confrontare solo se confronta le stesse specifiche. Le mostro esattamente cosa include la nostra proposta, così ha tutti gli elementi per valutare.'"},
+     {f:"Quando si parla del prezzo?",b:"Sempre dopo aver illustrato i benefici del prodotto. Prima si crea valore (cosa fa, perché è importante per lui), poi si comunica il prezzo. Un cliente che percepisce alto valore accetta più facilmente il costo. Prezzo senza contesto = sempre caro."},
+     {f:"Come si compila un preventivo base?",b:"Si indicano: montatura (codice, colore, prezzo), tipo di lente (indice, design), trattamenti inclusi, prezzo totale, eventuale acconto. Si stampa o invia via email. Il preventivo va confermato dal cliente prima che diventi un ordine."},
+     {f:"Come chiudere quando il cliente dice 'ci penso'?",b:"'Capisco. Prima di decidere, vuole che le spieghi cosa include esattamente rispetto ad altri?' oppure 'Possiamo riservare la montatura per qualche giorno, così valuta senza rischiare che vada esaurita.' Restare aperti senza pressione."},
+    ]},
+   ]},
+
+  /* ── SETTIMANA 3 ── */
+  {n:3,title:"Area Tecnica",days:"Giorni 11–15",emoji:"🔧",color:"#5b2d8e",light:"#f0eafa",
+   obj:["Eseguire una regolazione base di una montatura","Verificare la qualità prima della consegna","Condurre una consegna professionale","Gestire una richiesta di assistenza post-vendita"],
+   topics:[
+    {l:"Il laboratorio ottico",cards:[
+     {f:"Cos'è il frontifocometro?",b:"Strumento che misura la potenza di una lente già montata o sfusa. Si usa per verificare la prescrizione di occhiali esistenti o controllare che le lenti montate corrispondano alla ricetta. Lettura in diottrie: sfera, cilindro e asse."},
+     {f:"Cos'è la centratrice?",b:"Strumento che individua il centro ottico della lente rispetto alla pupilla del cliente. Permette di posizionare correttamente il punto di montaggio sulla lente, garantendo che il centro ottico coincida esattamente con il centro della pupilla."},
+     {f:"Cos'è la molatrice?",b:"Macchina che sagoma la lente nella forma del cerchio della montatura. La lente grezza viene inserita, si rileva la forma del cerchio tramite il tracer, e la molatrice taglia e smussa il bordo. Esistono manuali e automatiche (CNC)."},
+     {f:"Qual è il flusso di lavorazione di un occhiale?",b:"1) Prescrizione + montatura, 2) Misurazione cliente (DIP, altezza), 3) Ordine lenti al fornitore, 4) Ricezione lenti, 5) Centratura, 6) Molatura, 7) Montaggio, 8) Controllo qualità, 9) Consegna al cliente."},
+     {f:"Perché gli occhiali sono un dispositivo medico?",b:"Correggono un deficit visivo certificato da prescrizione. La lavorazione deve essere precisa e documentata. Un errore di centratura o montaggio può peggiorare la vista o causare mal di testa e disturbi fisici al portatore."},
+     {f:"Regole di sicurezza in laboratorio?",b:"Indossare sempre occhiali protettivi durante la molatura (schegge di lente). Non toccare le lenti nella zona ottica con le dita (le impronte alterano la qualità). Usare le pinze apposite. Tenere il piano di lavoro sempre sgombro."},
+    ]},
+    {l:"Controllo qualità",cards:[
+     {f:"Come si controlla il centramento?",b:"Con il frontifocometro si verifica che i centri ottici coincidano con i centri pupillari del cliente (DIP). Si controlla anche l'altezza del centro ottico rispetto al bordo inferiore. Un errore di centratura causa distorsioni e affaticamento visivo."},
+     {f:"Come si verifica la potenza delle lenti montate?",b:"Con il frontifocometro: si appoggiano gli occhiali sull'apposito supporto e si legge la potenza su ciascuna lente. Si confronta con la prescrizione (sfera, cilindro, asse e addizione). Qualsiasi scostamento richiede una nuova lavorazione."},
+     {f:"Come si controlla la qualità del montaggio?",b:"Si verifica che la lente sia inserita correttamente nel cerchio (senza giochi né pressioni eccessive), senza graffi o bolle, con le viti serrate e l'asse del cilindro corretto. Si controlla in luce trasmessa (lampada o finestra)."},
+     {f:"Come si individuano graffi sulla lente?",b:"Si osserva la lente in controluce su sfondo scuro, ruotandola lentamente. Si cercano graffi, bolle nel materiale, inclusioni o difetti di coating. Anche un piccolo graffio nella zona ottica principale richiede la sostituzione della lente."},
+     {f:"Come si verifica la regolazione della montatura?",b:"La montatura deve poggiarsi simmetricamente sul naso, le aste devono appoggiarsi uniformemente sulle orecchie, il fronte deve essere perpendicolare al viso. Si verifica anche l'inclinazione pantoscopica (circa 8-12° in avanti)."},
+     {f:"Cosa fare se si trova un difetto al controllo qualità?",b:"Non consegnare mai un occhiale difettoso. Documentare il problema, avvisare il responsabile del laboratorio, valutare se il difetto è recuperabile (regolazione) o se serve riordinare la lente. Il cliente non deve mai ricevere qualcosa di non perfetto."},
+    ]},
+    {l:"Regolazione montature",cards:[
+     {f:"Quali strumenti si usano per regolare una montatura?",b:"Pinze specifiche per ottica (piatte, a becco tondo, per aste), phon o lampada termica per ammorbidire l'acetato, bagno di vapore per lavorazioni delicate. Usare pinze generiche rischia di rovinare la montatura in modo irreparabile."},
+     {f:"Come si raddrizzano le aste storte?",b:"Metallo: si scalda leggermente il punto di piegatura e si raddrizza gradualmente con le pinze. Acetato: si scalda con il phon fino a renderlo morbido, si corregge la curvatura a mano, si raffredda. Mai forzare a freddo: si rompe."},
+     {f:"Come si regolano le placchette nasali?",b:"Con pinze apposite: si stringono o allargano le stanghette per alzare/abbassare gli occhiali sul naso. La regola: gli occhiali non devono toccare le guance e il peso va distribuito su entrambe le placchette in modo uniforme."},
+     {f:"Cos'è l'inclinazione pantoscopica?",b:"L'angolo di inclinazione del fronte degli occhiali rispetto al viso (circa 8-12° in avanti verso il basso). Serve per ottimizzare la visione attraverso le lenti e il contatto visivo naturale. Troppo o troppo poco crea distorsioni ottiche."},
+     {f:"Come si regola la curvatura delle aste?",b:"L'asta deve appoggiarsi dolcemente sull'orecchio, iniziando la piega all'altezza del padiglione. Acetato: si scalda e modella sulla forma dell'orecchio. Metallo: si piega a freddo con pinza. La piega corretta garantisce comfort e che non scivolino."},
+     {f:"Come spiegare una regolazione al cliente?",b:"'Vedo che le scendono un po', la regolo subito, ci vuole un minuto.' Si esegue di fronte al cliente quando possibile, spiegando brevemente cosa si sta facendo. Si chiede poi conferma: 'Ora stanno meglio?' Il cliente percepisce cura e competenza."},
+    ]},
+    {l:"Cerimonia di consegna",cards:[
+     {f:"Perché la consegna è un momento fondamentale?",b:"È l'ultimo contatto del cliente per questo acquisto e determina la soddisfazione finale. Una consegna curata aumenta la fedeltà, genera passaparola positivo e riduce i reclami. Non è 'dare gli occhiali': è un'esperienza di servizio."},
+     {f:"Come si presenta l'occhiale alla consegna?",b:"Si pulisce l'occhiale, lo si porta in un astuccio aperto, si mostra come un regalo: 'Ecco i suoi nuovi occhiali.' Si fa indossare, si regola se necessario, si chiede feedback immediato. Il cliente deve sentirsi speciale."},
+     {f:"Cosa si spiega consegnando occhiali progressivi?",b:"Come usare le tre zone (lontano, intermedio, vicino), come muovere la testa invece degli occhi, che i primi giorni potrebbe notare qualche differenza. Si rassicura: 'Se entro 30 giorni ha dubbi, torna e aggiustiamo tutto senza problemi.'"},
+     {f:"Come si danno le istruzioni per la cura?",b:"'Usi il panno in microfibra e acqua tiepida con sapone neutro per pulire. Eviti carta e tessuti ruvidi che graffiano. Di notte metta gli occhiali nell'astuccio rigido. Per una regolazione venga senza appuntamento, siamo sempre disponibili.'"},
+     {f:"Quando ricordare i controlli periodici?",b:"Alla consegna: 'Le consiglio di tornare tra 1-2 anni per un controllo visivo, o prima se nota cambiamenti.' Si inserisce un promemoria nel gestionale. Il follow-up periodico fidelizza e permette di intercettare in anticipo un cambio di prescrizione."},
+     {f:"Come trasformare la consegna in un'opportunità?",b:"Si possono proporre naturalmente kit di pulizia, un secondo paio (da sole o da lettura), lenti a contatto per sport. Non in modo aggressivo: 'Ha già qualcosa per pulire le lenti? Abbiamo un kit pratico...' Il cliente è felice e receptivo dopo la consegna."},
+    ]},
+    {l:"Post-vendita e assistenza",cards:[
+     {f:"Tipologie di richieste post-vendita più comuni?",b:"Regolazioni montatura (scende, stringe, fa male), sostituzione lente (graffi, rottura), riparazione montatura (asta rotta, vite persa), reclami sulla visione (mal di testa, sfocato), aggiornamento prescrizione, pulizia professionale."},
+     {f:"Come si gestisce un reclamo sulla visione?",b:"Si ascolta senza difendersi. Si verifica l'occhiale (centramento, potenza con frontifocometro). Se corretto, si valuta un aggiornamento della visita. Se c'è un errore nostro, si risolve senza costo. Trasparenza e rapidità mantengono la fiducia."},
+     {f:"Come gestire una lente graffiata in garanzia?",b:"Verificare data d'acquisto e tipo di garanzia. I graffi da uso normale non rientrano in garanzia (copre i difetti di fabbricazione). Se c'è dubbio, coinvolgere lo Store Manager. Spiegare con chiarezza e proporre un preventivo per la sostituzione."},
+     {f:"Come rispondere a 'I miei occhiali mi fanno mal di testa'?",b:"'Mi dispiace, capisco il disagio. Verifico subito.' Si controlla centramento, potenza e regolazione. Spesso un semplice aggiustamento risolve tutto. Se il problema persiste dopo la verifica tecnica, si propone una visita optometrica di controllo."},
+     {f:"Come gestire un cliente che vuole restituire l'occhiale?",b:"Ascoltare il motivo. Se c'è un difetto tecnico, si corregge. Per problemi di adattamento alle progressive si dà il tempo necessario (30 giorni). Il reso totale è l'ultima opzione: si tenta prima ogni soluzione con il supporto del responsabile."},
+     {f:"Cosa comunicare dopo una riparazione?",b:"'Ho riparato/regolato i suoi occhiali. Ho [descritto l'intervento].' Si verifica insieme al cliente che sia soddisfatto prima di lasciarlo andare. Si annota sempre l'intervento nel gestionale per mantenere la storia completa del cliente."},
+    ]},
+   ]},
+
+  /* ── SETTIMANA 4 ── */
+  {n:4,title:"Autonomia Operativa",days:"Giorni 16–20",emoji:"🎯",color:"#8a4a0a",light:"#fdf3e6",
+   obj:["Gestire autonomamente l'accoglienza","Supportare il team nel magazzino","Superare la verifica finale delle competenze","Ricevere il piano di crescita personale"],
+   topics:[
+    {l:"Gestione autonoma accoglienza",cards:[
+     {f:"Come gestire più clienti contemporaneamente?",b:"Accogliere tutti entro 30 secondi con un cenno. Gestire uno alla volta ma tenere d'occhio chi aspetta. Se l'attesa supera i 5 minuti, aggiornare il cliente. Coinvolgere un collega se disponibile. Mai ignorare chi aspetta."},
+     {f:"Quando coinvolgere lo Store Manager durante una vendita?",b:"Per sconti fuori listino, resi oltre la policy, clienti molto insoddisfatti, ordini complessi o ad alto valore, situazioni di conflitto. Meglio chiedere un momento in più che prendere una decisione sbagliata in autonomia."},
+     {f:"Come gestire un cliente che vuole 'solo guardare'?",b:"Si lascia esplorare 1-2 minuti, poi: 'Sta cercando qualcosa di specifico o preferisce che la guidi?' Non assillare ma non ignorare. Un cliente che 'guarda' può diventare acquirente se si sente accolto e non pressato."},
+     {f:"Step by step: come si conduce una vendita?",b:"1) Accoglienza, 2) Domande aperte per capire il bisogno, 3) Proposta 2-3 montature, 4) Proposta lenti e trattamenti, 5) Preventivo nelle tre fasce, 6) Gestione obiezioni, 7) Chiusura, 8) Post-vendita. Sempre in questo ordine."},
+     {f:"Cosa fare se non si sa rispondere a una domanda tecnica?",b:"'Ottima domanda, verifico con il mio collega per darle una risposta precisa.' Non inventare mai informazioni tecniche su lenti o trattamenti. Il cliente preferisce un 'verifico subito' a una risposta sbagliata che poi crea problemi."},
+     {f:"Come misurare la propria crescita?",b:"Vendite condotte senza supervisione, feedback dei clienti, tasso di chiusura preventivi, qualità della documentazione nel gestionale, assenza di reclami tecnici. Confrontarsi regolarmente con lo Store Manager per ricevere feedback costruttivi."},
+    ]},
+    {l:"Magazzino e scorte",cards:[
+     {f:"Cos'è il DDT e come si verifica?",b:"Il Documento di Trasporto accompagna ogni consegna merce. Si verifica che i prodotti ricevuti corrispondano (quantità, codici, stato). Eventuali discrepanze si annotano sul DDT prima di firmarlo e si segnalano subito al responsabile."},
+     {f:"Come si stoccano correttamente le montature?",b:"Per brand/fornitore, poi per modello/colore. Si conservano nelle buste originali o espositori dedicati, lontano da fonti di calore e luce diretta che deformano l'acetato. Ogni montatura deve essere identificabile con codice e prezzo."},
+     {f:"Come si gestisce una scorta esaurita?",b:"Si segnala subito al responsabile per il riordino. Al cliente: 'È terminato, posso verificare i tempi di riordino e contattarla appena arriva' o si propone un'alternativa simile. Non lasciare mai il cliente senza una soluzione concreta."},
+     {f:"Cos'è l'inventario e perché è importante?",b:"Il conteggio periodico di tutta la merce presente. Permette di verificare che le scorte fisiche corrispondano al sistema, individuare mancanze, furti o errori di carico. Richiede precisione assoluta e attenzione ai dettagli."},
+     {f:"Come si gestisce la ricezione di un ordine lenti?",b:"Si verifica la busta: nome cliente, prescrizione, fornitore. Si controlla che le lenti corrispondano all'ordine (dati incisi). Si conserva nell'area dedicata in attesa della lavorazione. Discrepanze: contattare subito il fornitore senza aprire la busta."},
+     {f:"Quali informazioni registrare per ogni articolo?",b:"Codice articolo, descrizione, fornitore, quantità disponibile, prezzo d'acquisto, prezzo di vendita. Nel gestionale si traccia ogni entrata e uscita. Una registrazione accurata permette riordini intelligenti e previene le rotture di stock."},
+    ]},
+    {l:"Visual merchandising",cards:[
+     {f:"Cosa si intende per visual merchandising in ottica?",b:"L'arte di organizzare gli espositori in modo da valorizzare i prodotti, guidare il cliente nella scelta e massimizzare l'impatto visivo. Un espositore ben curato comunica qualità e rende i prodotti più desiderabili."},
+     {f:"A che altezza si espongono i prodotti principali?",b:"L'altezza occhi (150-165 cm) è la zona premium: qui vanno i prodotti top o quelli da vendere di più. Sotto (zona mani) si trovano prodotti di buon valore. In alto le collezioni complete o di supporto. Mai i bestseller in basso."},
+     {f:"Quante montature si espongono per modello?",b:"In genere 1-2 pezzi per variante colore: sufficienti per mostrare la gamma senza sovraffollare. Un espositore troppo pieno appare caotico. Meno pezzi ben posizionati comunicano esclusività e attenzione al dettaglio."},
+     {f:"Con quale frequenza si ruotano i prodotti?",b:"Settimanalmente per le posizioni più visibili. Le novità sempre in primo piano. Prodotti fermi oltre 60 giorni: si spostano o si espongono con una comunicazione specifica. La rotazione mantiene il negozio sempre fresco agli occhi dei clienti abituali."},
+     {f:"Come si prepara una vetrina efficace?",b:"Tema chiaro (stagione, campagna, brand), pochi prodotti (3-5 al massimo), illuminazione adeguata, prezzi visibili se si fa comunicazione promozionale. Si ha meno di 3 secondi per catturare l'attenzione di chi passa."},
+     {f:"Come si mantiene l'ordine quotidiano degli espositori?",b:"Ogni mattina si verifica che tutte le montature siano al loro posto, pulite e orientate correttamente. Si sostituisce subito qualsiasi montatura mancante o danneggiata. A fine giornata si riordina. L'ordine costante comunica cura e professionalità."},
+    ]},
+    {l:"Verifica finale competenze",cards:[
+     {f:"Le 6 fasi della cerimonia di vendita?",b:"1) Accoglienza (30 sec), 2) Intervista (domande aperte), 3) Proposta (3 opzioni, Consigliata per prima), 4) Gestione obiezioni, 5) Chiusura (guidare la decisione), 6) Post-vendita (ringraziamento, data consegna, fidelizzazione)."},
+     {f:"Cosa significa 52□18-140 su una montatura?",b:"52 = calibro (larghezza lente in mm), 18 = ponte (distanza tra le lenti), 140 = lunghezza asta in mm. Fondamentale per trovare la taglia giusta e per il centramento corretto delle lenti progressive."},
+     {f:"Come rispondere a 'Le progressive costano troppo'?",b:"'Si usano 16 ore al giorno per 2 anni: la differenza rispetto all'entry è pochi centesimi al giorno per adattamento immediato e visione ottimale ovunque. È un investimento sulla qualità della vita quotidiana, non un costo.'"},
+     {f:"Perché le Transitions non funzionano in auto?",b:"Il parabrezza filtra gli UV che attivano le lenti standard. Per chi guida molto si consiglia XTRActive (si attiva con luce visibile) o Drivewear (specifico per la guida, con attivazione progettata appositamente per l'uso in macchina)."},
+     {f:"Minimo di trattamenti da proporre sempre?",b:"Sempre: indurente + anti-riflesso (lavorano insieme, senza l'uno l'altro si degrada). Poi in base allo stile di vita: blue filter per schermi, fotocromatico per chi sta molto all'aperto, polarizzato per sportivi e guidatori."},
+     {f:"Come gestire un cliente che vuole solo guardare?",b:"Si lascia esplorare 1-2 minuti, poi: 'Sta cercando qualcosa di specifico o preferisce che la guidi?' Non assillare, non ignorare. Molti acquisti nascono da clienti che 'volevano solo guardare' ma si sono sentiti accolti e seguiti."},
+     {f:"Cosa verificare nel controllo qualità?",b:"Centramento (DIP e altezza montante con frontifocometro), potenza lenti conforme alla prescrizione, montaggio corretto senza graffi o difetti, regolazione della montatura sul viso del cliente. Mai consegnare senza aver verificato tutto."},
+     {f:"Come si conduce la consegna di progressive?",b:"1) Pulire e presentare in astuccio aperto. 2) Far indossare e regolare. 3) Spiegare le 3 zone. 4) Istruzioni per la pulizia. 5) Rassicurare sull'adattamento (30 giorni di supporto). 6) Ricordare il prossimo controllo visivo."},
+     {f:"Regola fondamentale del linguaggio del corpo?",b:"Il 55% della comunicazione è non verbale. Postura aperta, contatto visivo, sorriso e tono caldo trasmettono professionalità. Braccia conserte, sguardo basso o tono distratto comunicano disinteresse anche involontariamente."},
+     {f:"Quando si coinvolge lo Store Manager?",b:"Per sconti fuori listino, resi complessi, clienti molto insoddisfatti, ordini ad alto valore, situazioni di conflitto. Coinvolgerlo è un supporto, non un fallimento: la sua esperienza protegge il cliente e il negozio."},
+    ]},
+   ]},
+];
+
+/* ═══════════════════════════════════════════════════
+   PDF
+═══════════════════════════════════════════════════ */
+function genPDF(){
+  const h=`<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8">
+  <title>Piano Inserimento – Lama Optical</title>
+  <style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Helvetica Neue',Arial,sans-serif;color:#1a1a2e;padding:36px;font-size:13px}.hd{text-align:center;margin-bottom:32px;padding-bottom:18px;border-bottom:3px solid #1e4d8c}.hd h1{font-size:26px;color:#1a3a5c}.hd p{color:#666;margin-top:6px}.hd .sub{font-size:11px;color:#999;margin-top:3px}.week{margin-bottom:28px;page-break-inside:avoid}.wh{color:white;padding:11px 18px;border-radius:8px 8px 0 0;display:flex;align-items:center;justify-content:space-between}.wh h2{font-size:16px;font-weight:700}.wh span{font-size:12px;opacity:.8}.wb{border:1px solid #dde;border-top:none;border-radius:0 0 8px 8px;padding:14px 18px}.st{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px;margin-top:12px}.st:first-child{margin-top:0}ul{padding-left:16px}li{line-height:1.75;color:#333}.obj{background:#f5f8ff;border-radius:6px;padding:10px 14px;margin-top:10px}.goal{background:#1a3a5c;color:white;padding:18px 22px;border-radius:8px;margin-bottom:18px}.goal strong{font-size:14px}.goal p{font-size:12px;line-height:1.7;margin-top:6px;opacity:.9}.ft{text-align:center;margin-top:28px;font-size:10px;color:#aaa;border-top:1px solid #eee;padding-top:14px}@media print{body{padding:20px}}</style></head><body>
+  <div class="hd"><h1>👁 Lama Optical</h1><p>Piano di Inserimento Nuove Risorse – Programma 4 Settimane</p><p class="sub">Documento formativo riservato ad uso interno</p></div>
+  ${W.map(w=>`<div class="week"><div class="wh" style="background:${w.color}"><h2>${w.emoji} Settimana ${w.n} – ${w.title}</h2><span>${w.days}</span></div><div class="wb"><div class="st" style="color:${w.color}">📋 Argomenti e attività</div><ul>${w.topics.map(t=>`<li>${t.l}</li>`).join('')}</ul><div class="obj"><div class="st" style="color:${w.color}">✅ Obiettivi di fine settimana</div><ul>${w.obj.map(o=>`<li>${o}</li>`).join('')}</ul></div></div></div>`).join('')}
+  <div class="goal"><strong>🎯 Obiettivo Finale</strong><p>Rendere la risorsa autonoma nelle attività di accoglienza, vendita assistita, gestione del negozio e conoscenza tecnica di base del mondo dell'ottica, sempre sotto la supervisione del team e dello Store Manager.</p></div>
+  <div class="ft">Lama Optical · Documento formativo interno · ${new Date().getFullYear()}</div>
+  </body></html>`;
+  const w=window.open('','_blank');w.document.write(h);w.document.close();setTimeout(()=>w.print(),400);
+}
+
+/* ═══════════════════════════════════════════════════
+   APP
+═══════════════════════════════════════════════════ */
+function App(){
+  const [view,setView]=useState('home');
+  const [selWeek,setSelWeek]=useState(null);
+  const [cards,setCards]=useState([]);
+  const [lbl,setLbl]=useState('');
+  const [idx,setIdx]=useState(0);
+  const [flipped,setFlipped]=useState(false);
+  const [anim,setAnim]=useState(false);
+
+  useEffect(()=>{
+    const h=e=>{
+      if(view!=='study')return;
+      if(e.key==='ArrowLeft')nav(-1);
+      if(e.key==='ArrowRight')nav(1);
+      if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();setFlipped(f=>!f);}
+    };
+    window.addEventListener('keydown',h);
+    return()=>window.removeEventListener('keydown',h);
+  },[view,idx,cards.length,anim]);
+
+  const nav=dir=>{
+    const n=idx+dir;
+    if(n<0||n>=cards.length||anim)return;
+    setAnim(true);
+    setTimeout(()=>{setFlipped(false);setIdx(n);setTimeout(()=>setAnim(false),50);},150);
+  };
+
+  const studyTopic=(topic,weekColor,label)=>{
+    setCards(topic.cards);setLbl(label);setIdx(0);setFlipped(false);setView('study');
+  };
+
+  const studyWeek=w=>{
+    const all=w.topics.flatMap(t=>t.cards);
+    setCards(all);setLbl(`Settimana ${w.n} – ${w.title} (tutti gli argomenti)`);
+    setIdx(0);setFlipped(false);setView('study');
+  };
+
+  /* HOME */
+  if(view==='home')return(
+    <div className="min-h-screen" style={{background:'linear-gradient(160deg,#0f2744 0%,#1e4d8c 60%,#2a6abf 100%)'}}>
+      <div className="max-w-2xl mx-auto px-5 py-8">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <span className="text-2xl">👁</span>
+              <h1 className="text-white text-2xl font-bold">Lama Optical</h1>
+            </div>
+            <p className="text-white/60 text-sm">Piano Inserimento Nuove Risorse</p>
+          </div>
+          <button onClick={genPDF} className="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white text-xs font-medium px-4 py-2 rounded-full border border-white/20 transition-all">
+            📄 Scarica PDF
+          </button>
+        </div>
+        <div className="bg-white/10 rounded-2xl px-5 py-4 mb-6 border border-white/20">
+          <p className="text-white/80 text-sm leading-relaxed">Percorso di <strong className="text-white">4 settimane</strong> per rendere ogni nuovo collaboratore autonomo nell'accoglienza, nella vendita assistita e nella gestione tecnica. Seleziona una settimana per studiare con le flashcard.</p>
+        </div>
+        <div className="flex flex-col gap-4">
+          {W.map(w=>(
+            <button key={w.n} onClick={()=>{setSelWeek(w);setView('week');}} className="bg-white rounded-2xl p-5 text-left hover:shadow-xl transition-all hover:-translate-y-0.5">
+              <div className="flex items-start justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl flex-shrink-0" style={{background:w.light}}>{w.emoji}</div>
+                  <div>
+                    <div className="text-xs font-semibold uppercase tracking-wide mb-0.5" style={{color:w.color}}>Settimana {w.n} · {w.days}</div>
+                    <div className="text-gray-800 font-semibold text-base">{w.title}</div>
+                  </div>
+                </div>
+                <span className="text-gray-300 text-xl mt-1">›</span>
+              </div>
+              <div className="flex gap-2 mt-3">
+                <span className="text-xs bg-gray-100 text-gray-500 px-3 py-1 rounded-full">{w.topics.length} argomenti</span>
+                <span className="text-xs bg-gray-100 text-gray-500 px-3 py-1 rounded-full">{w.topics.reduce((a,t)=>a+t.cards.length,0)} flashcard</span>
+              </div>
+            </button>
+          ))}
+        </div>
+        <div className="mt-6 bg-white/10 border border-white/20 rounded-2xl px-5 py-4">
+          <p className="text-white font-semibold mb-2">🎯 Obiettivo Finale</p>
+          <p className="text-white/70 text-sm leading-relaxed">Rendere la risorsa autonoma nelle attività di accoglienza, vendita assistita, gestione del negozio e conoscenza tecnica di base, sempre sotto la supervisione del team e dello Store Manager.</p>
+        </div>
+      </div>
+    </div>
+  );
+
+  /* WEEK DETAIL */
+  if(view==='week'&&selWeek){
+    const w=selWeek;
+    return(
+      <div className="min-h-screen" style={{background:`linear-gradient(160deg,#0f2744 0%,${w.color} 70%)`}}>
+        <div className="max-w-2xl mx-auto px-5 py-8">
+          <button onClick={()=>setView('home')} className="flex items-center gap-2 text-white/70 hover:text-white text-sm mb-6 transition-colors">← Piano generale</button>
+          <div className="mb-6">
+            <div className="text-white/60 text-xs font-semibold uppercase tracking-widest mb-1">{w.days}</div>
+            <h2 className="text-white text-3xl font-bold">{w.emoji} {w.title}</h2>
+          </div>
+          <div className="bg-white/10 border border-white/20 rounded-2xl px-5 py-4 mb-5">
+            <p className="text-white/80 text-xs font-semibold uppercase tracking-wide mb-3">✅ Obiettivi di fine settimana</p>
+            {w.obj.map((o,i)=>(
+              <div key={i} className="flex items-start gap-2 mb-1.5">
+                <span className="text-green-400 flex-shrink-0">✓</span>
+                <span className="text-white/80 text-sm">{o}</span>
+              </div>
+            ))}
+          </div>
+          <p className="text-white/60 text-xs font-semibold uppercase tracking-wide mb-3">📋 Argomenti da studiare</p>
+          <div className="flex flex-col gap-3 mb-5">
+            {w.topics.map((t,i)=>(
+              <div key={i} className="bg-white rounded-2xl px-5 py-4 flex items-center justify-between">
+                <div>
+                  <div className="text-xs font-semibold mb-0.5" style={{color:w.color}}>Argomento {i+1} · {t.cards.length} flashcard</div>
+                  <div className="text-gray-800 font-medium text-sm">{t.l}</div>
+                </div>
+                <button onClick={()=>studyTopic(t,w.color,t.l)} className="text-white text-xs font-semibold px-4 py-2 rounded-full flex-shrink-0 ml-3 hover:opacity-90 transition-all" style={{background:w.color}}>
+                  📖 Studia
+                </button>
+              </div>
+            ))}
+          </div>
+          <button onClick={()=>studyWeek(w)} className="w-full py-4 rounded-2xl text-white font-semibold text-sm flex items-center justify-center gap-2 border border-white/30 bg-white/15 hover:bg-white/25 transition-all">
+            📖 Studia tutta la settimana {w.n} ({w.topics.reduce((a,t)=>a+t.cards.length,0)} flashcard)
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  /* STUDY */
+  const card=cards[idx];
+  const w=selWeek||W[0];
+  const pct=((idx+1)/cards.length)*100;
+  return(
+    <div className="min-h-screen flex flex-col items-center justify-center px-5 py-8" style={{background:`linear-gradient(160deg,#0f2744 0%,${w.color} 70%)`}}>
+      <div className="w-full max-w-xl mb-4">
+        <button onClick={()=>setView('week')} className="text-white/60 hover:text-white text-sm transition-colors">← {w.title}</button>
+      </div>
+      <div className="w-full max-w-xl mb-5">
+        <div className="flex justify-between items-center mb-2">
+          <span className="text-white/70 text-xs truncate mr-2">{lbl}</span>
+          <span className="text-white/60 text-xs flex-shrink-0">{idx+1} / {cards.length}</span>
+        </div>
+        <div className="w-full h-1 bg-white/20 rounded-full overflow-hidden">
+          <div className="h-full bg-white rounded-full transition-all duration-300" style={{width:`${pct}%`}}/>
+        </div>
+      </div>
+
+      <div className="w-full max-w-xl" style={{perspective:'1200px'}}>
+        <div onClick={()=>setFlipped(f=>!f)} className={`p3d relative w-full cursor-pointer transition-all duration-150 ${anim?'opacity-0 scale-95':'opacity-100 scale-100'}`}
+          style={{height:'300px',transform:flipped?'rotateY(180deg)':'rotateY(0deg)',transition:anim?'opacity .15s,transform .15s':'transform .5s ease'}}>
+          <div className="bf absolute inset-0 bg-white rounded-3xl shadow-2xl flex flex-col items-center justify-center p-8">
+            <div className="text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-5" style={{background:w.light,color:w.color}}>Domanda</div>
+            <h2 className="text-xl font-semibold text-gray-800 text-center leading-snug">{card?.f}</h2>
+            <p className="text-gray-400 text-xs mt-auto pt-4">Clicca o usa ↑↓ per girare · ← → per navigare</p>
+          </div>
+          <div className="bf absolute inset-0 bg-white rounded-3xl shadow-2xl flex flex-col items-center justify-center p-8" style={{transform:'rotateY(180deg)'}}>
+            <div className="text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-5 bg-green-50 text-green-700">Risposta</div>
+            <p className="text-gray-700 text-base text-center leading-relaxed">{card?.b}</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-6 mt-7">
+        <button onClick={()=>nav(-1)} disabled={idx===0} className={`w-11 h-11 rounded-full text-xl font-bold transition-all ${idx===0?'bg-white/10 text-white/25 cursor-not-allowed':'bg-white/20 text-white hover:bg-white/30'}`}>‹</button>
+        <button onClick={()=>setFlipped(f=>!f)} className="bg-white/20 text-white hover:bg-white/30 w-11 h-11 rounded-full text-base transition-all">↕</button>
+        <button onClick={()=>nav(1)} disabled={idx===cards.length-1} className={`w-11 h-11 rounded-full text-xl font-bold transition-all ${idx===cards.length-1?'bg-white/10 text-white/25 cursor-not-allowed':'bg-white/20 text-white hover:bg-white/30'}`}>›</button>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
